@@ -41,7 +41,7 @@ class ITF(Barcode):
         narrow: int = 2,
         wide: int = 5,
     ) -> None:
-        if not code.isdigit():
+        if not (code.isascii() and code.isdigit()):
             raise IllegalCharacterError("ITF code can only contain numbers.")
         # Length must be even, prepend 0 if necessary
         if len(code) % 2 != 0:

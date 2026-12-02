@@ -54,7 +54,8 @@ class EuropeanArticleNumber13(Barcode):
         no_checksum: bool = False,
         guardbar: bool = False,
     ) -> None:
-        if not ean[: self.digits].isdigit():
+        base_candidate = ean[: self.digits]
+        if not (base_candidate.isascii() and base_candidate.isdigit()):
             raise IllegalCharacterError(f"EAN code can only contain numbers {ean}.")
 
         if len(ean) < self.digits:
@@ -65,7 +66,8 @@ class EuropeanArticleNumber13(Barcode):
         base = ean[: self.digits]
         if no_checksum:
             # Use the thirteenth digit if given in parameter, otherwise pad with zero
-            if len(ean) > self.digits and ean[self.digits].isdigit():
+            check_digit = ean[self.digits : self.digits + 1]
+            if check_digit.isascii() and check_digit.isdigit():
                 last = int(ean[self.digits])
             else:
                 last = 0

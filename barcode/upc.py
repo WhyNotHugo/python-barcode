@@ -48,7 +48,7 @@ class UniversalProductCodeA(Barcode):
         """
         self.ean = make_ean
         upc = upc[: self.digits]
-        if not upc.isdigit():
+        if not (upc.isascii() and upc.isdigit()):
             raise IllegalCharacterError("UPC code can only contain numbers.")
         if len(upc) != self.digits:
             raise NumberOfDigitsError(
