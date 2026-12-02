@@ -113,7 +113,7 @@ class PZN7(Code39):
 
     def __init__(self, pzn: str, writer: BaseWriter | None = None) -> None:
         pzn = pzn[: self.digits]
-        if not pzn.isdigit():
+        if not (pzn.isascii() and pzn.isdigit()):
             raise IllegalCharacterError("PZN can only contain numbers.")
         if len(pzn) != self.digits:
             raise NumberOfDigitsError(

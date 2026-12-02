@@ -9,6 +9,9 @@ v0.17.0
   barcodes. (#251)
 * Fix ISBN-10 and ISSN barcodes being truncated to 10 and 8 digits.
 * Fix Code128 emitting different (but valid) output depending on invocation.
+* Reject non-ASCII Unicode digits (such as ``²`` or Arabic-Indic digits) in
+  numeric barcodes with ``IllegalCharacterError`` instead of crashing with a
+  ``ValueError`` or silently producing a corrupt barcode.
 
 v0.16.1
 ~~~~~~~

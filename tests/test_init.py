@@ -42,3 +42,21 @@ def test_generate_with_bytesio() -> None:
     barcode.generate("ean13", "123455559121112", output=bio)
     # XXX: File is not 100% deterministic; needs to be addressed at some point.
     # assert len(bio.getvalue()) == 6127  # noqa: ERA001
+
+
+# Non-ASCII Unicode characters for which ``str.isdigit()`` is True but which are
+# not ASCII 0-9: superscript two and the Arabic-Indic digit three.
+NON_ASCII_DIGITS = ["\N{SUPERSCRIPT TWO}", "\N{ARABIC-INDIC DIGIT THREE}"]
+
+
+@pytest.mark.parametrize(
+    ("code_type", "length"),
+    [("ean13", 12), ("ean8", 7), ("ean14", 13), ("upca", 11), ("itf", 6), ("pzn", 6)],
+)
+@pytest.mark.parametrize("char", NON_ASCII_DIGITS)
+def test_non_ascii_digits_rejected(code_type: str, length: int, char: str) -> None:
+    # ``str.isdigit()`` accepts non-ASCII Unicode digits, so these used to either
+    # crash with a raw ValueError or silently produce a corrupt barcode instead
+    # of raising the documented IllegalCharacterError.
+    with pytest.raises(barcode.errors.IllegalCharacterError):
+        barcode.get_barcode(code_type, char * length)
