@@ -154,6 +154,10 @@ ITF
 UPCA (aka UPC)
 --------------
 
+Pass ``guardbar=True`` to ``UPCA`` to extend the guard bars and print the
+first and last digits outside the bars. When combined with ``make_ean=True``,
+the result uses the EAN-13 guard and label layout.
+
 .. inheritance-diagram:: barcode.upc.UPCA
    :parts: 1
 

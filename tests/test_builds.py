@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from io import BytesIO
+from xml.etree import ElementTree as ET
+
 from barcode import get_barcode
 
 
@@ -15,6 +18,45 @@ def test_ean8_builds_with_longer_bars() -> None:
     ean = get_barcode("ean8", "40267708", options={"guardbar": True})
     bc = ean.build()
     assert ref == bc[0]
+
+
+def test_upca_guardbars_preserve_the_encoded_digits() -> None:
+    plain = get_barcode("upca", "03600029145")
+    guarded = get_barcode("upca", "03600029145", options={"guardbar": True})
+    pattern = plain.build()[0]
+    (marked,) = guarded.build()
+    assert len(marked) == 95
+    assert marked.replace("G", "1") == pattern
+    # UPC-A extends the first and last digits as well as the three guards.
+    for pos, bar in enumerate(pattern):
+        extended = pos < 10 or 45 <= pos < 50 or pos >= 85
+        assert marked[pos] == ("G" if extended and bar == "1" else bar)
+    assert guarded.to_ascii() == plain.to_ascii()
+    assert str(guarded) == plain.get_fullcode() == "036000291452"
+
+
+def test_upca_guardbars_render_label_groups() -> None:
+    guarded = get_barcode("upc", "03600029145", options={"guardbar": True})
+    buffer = BytesIO()
+    guarded.write(buffer)
+    svg = ET.fromstring(buffer.getvalue())
+    assert [node.text for node in svg.findall(".//{*}text")] == [
+        "0",
+        "36000",
+        "29145",
+        "2",
+    ]
+    bars = svg.findall(".//{*}rect[@style='fill:black;']")
+    assert len({bar.attrib["height"] for bar in bars}) == 2
+
+
+def test_upca_guardbars_in_ean_mode() -> None:
+    upc = get_barcode(
+        "upca", "03600029145", options={"make_ean": True, "guardbar": True}
+    )
+    ean = get_barcode("ean13", "003600029145", options={"guardbar": True})
+    assert upc.build() == ean.build()
+    assert upc.get_fullcode() == ean.get_fullcode()
 
 
 # START_C symbol as produced by ``_build`` before any charset switch.
