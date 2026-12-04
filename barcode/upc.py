@@ -36,6 +36,7 @@ class UniversalProductCodeA(Barcode):
         upc: str,
         writer: BaseWriter | None = None,
         make_ean: bool = False,
+        guardbar: bool = False,
     ) -> None:
         """Initializes new UPC-A barcode.
 
@@ -45,8 +46,10 @@ class UniversalProductCodeA(Barcode):
         :param bool make_ean: Indicates if a leading zero should be added to
             the barcode. This converts the UPC into a valid European Article
             Number (EAN).
+        :param bool guardbar: Extend the guard bars and group the printed digits.
         """
         self.ean = make_ean
+        self.guardbar = guardbar
         upc = upc[: self.digits]
         if not upc.isdigit():
             raise IllegalCharacterError("UPC code can only contain numbers.")
@@ -65,9 +68,12 @@ class UniversalProductCodeA(Barcode):
         return self.upc
 
     def get_fullcode(self) -> str:
+        if self.guardbar:
+            if self.ean:
+                return f"0 {self.upc[:6]} {self.upc[6:]} >"
+            return f"{self.upc[0]} {self.upc[1:6]} {self.upc[6:-1]} {self.upc[-1]}"
         if self.ean:
             return "0" + self.upc
-
         return self.upc
 
     def calculate_checksum(self) -> int:
@@ -95,19 +101,17 @@ class UniversalProductCodeA(Barcode):
         :return: The pattern as string
         :rtype: List containing the string as a single element
         """
-        code = _upc.EDGE[:]
-
-        for _i, number in enumerate(self.upc[0:6]):
-            code += _upc.CODES["L"][int(number)]
-
-        code += _upc.MIDDLE
-
-        for number in self.upc[6:]:
-            code += _upc.CODES["R"][int(number)]
-
-        code += _upc.EDGE
-
-        return [code]
+        left = [_upc.CODES["L"][int(digit)] for digit in self.upc[:6]]
+        right = [_upc.CODES["R"][int(digit)] for digit in self.upc[6:]]
+        edge, middle = _upc.EDGE, _upc.MIDDLE
+        if self.guardbar:
+            edge = edge.replace("1", "G")
+            middle = middle.replace("1", "G")
+            if not self.ean:
+                # UPC-A also extends the bars encoding the two outside digits.
+                left[0] = left[0].replace("1", "G")
+                right[-1] = right[-1].replace("1", "G")
+        return ["".join([edge, *left, middle, *right, edge])]
 
     def to_ascii(self) -> str:
         """Returns an ascii representation of the barcode.
@@ -119,7 +123,7 @@ class UniversalProductCodeA(Barcode):
         if len(code_list) != 1:
             raise RuntimeError("Code list must contain a single element.")
         code = code_list[0]
-        return code.replace("1", "|").replace("0", "_")
+        return code.replace("G", "|").replace("1", "|").replace("0", "_")
 
     def render(
         self,
