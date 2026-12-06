@@ -61,10 +61,10 @@ class Code39(Barcode):
         """
 
         self.code = code.upper()
+        check_code(self.code, self.name, code39.REF)
         if add_checksum:
             self.code += self.calculate_checksum()
         self.writer = writer or self.default_writer()
-        check_code(self.code, self.name, code39.REF)
 
     def __str__(self) -> str:
         return self.code
