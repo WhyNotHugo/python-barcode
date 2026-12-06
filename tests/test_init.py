@@ -6,6 +6,7 @@ from io import BytesIO
 import pytest
 
 import barcode
+from barcode.errors import IllegalCharacterError
 from barcode.writer import SVGWriter
 
 PATH = os.path.dirname(os.path.abspath(__file__))
@@ -42,3 +43,10 @@ def test_generate_with_bytesio() -> None:
     barcode.generate("ean13", "123455559121112", output=bio)
     # XXX: File is not 100% deterministic; needs to be addressed at some point.
     # assert len(bio.getvalue()) == 6127  # noqa: ERA001
+
+
+@pytest.mark.parametrize("code", ["bad!", "A*B", "café"])
+@pytest.mark.parametrize("add_checksum", [True, False])
+def test_code39_invalid_characters(code: str, add_checksum: bool) -> None:
+    with pytest.raises(IllegalCharacterError, match="not valid for Code 39"):
+        barcode.get_barcode("code39", code, options={"add_checksum": add_checksum})
