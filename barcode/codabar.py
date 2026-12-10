@@ -37,6 +37,10 @@ class CODABAR(Barcode):
         narrow: int = 2,
         wide: int = 5,
     ) -> None:
+        if len(code) < 3:
+            raise BarcodeError(
+                "Codabar requires a start character, data and a stop character"
+            )
         self.code = code
         self.writer = writer or self.default_writer()
         self.narrow = narrow
