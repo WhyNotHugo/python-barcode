@@ -28,6 +28,7 @@ from typing import TYPE_CHECKING
 
 from barcode.ean import EuropeanArticleNumber13
 from barcode.errors import BarcodeError
+from barcode.errors import NumberOfDigitsError
 from barcode.errors import WrongCountryCodeError
 
 if TYPE_CHECKING:
@@ -75,6 +76,11 @@ class InternationalStandardBookNumber10(InternationalStandardBookNumber13):
 
     def __init__(self, isbn: str, writer: BaseWriter | None = None) -> None:
         isbn = isbn.replace("-", "")
+        if len(isbn) > self.isbn_digits + 1:
+            raise NumberOfDigitsError(
+                f"ISBN-10 must have {self.isbn_digits} or {self.isbn_digits + 1} "
+                f"digits, not {len(isbn)}."
+            )
         isbn = isbn[: self.isbn_digits]
         super().__init__("978" + isbn, writer)
         self.isbn10 = isbn
@@ -105,6 +111,11 @@ class InternationalStandardSerialNumber(EuropeanArticleNumber13):
 
     def __init__(self, issn: str, writer: BaseWriter | None = None) -> None:
         issn = issn.replace("-", "")
+        if len(issn) > self.issn_digits + 1:
+            raise NumberOfDigitsError(
+                f"ISSN must have {self.issn_digits} or {self.issn_digits + 1} "
+                f"digits, not {len(issn)}."
+            )
         issn = issn[: self.issn_digits]
         self.issn = issn
         self.issn = f"{issn}{self._calculate_checksum()}"
