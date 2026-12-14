@@ -1,6 +1,11 @@
 from __future__ import annotations
 
+import pytest
+
 from barcode import get_barcode
+from barcode.codex import PZN7
+from barcode.codex import PZN8
+from barcode.errors import NumberOfDigitsError
 
 
 def test_code39_checksum() -> None:
@@ -62,3 +67,46 @@ def test_issn_checksum_x() -> None:
     # When (11 - weighted_sum % 11) % 11 == 10, checksum should be "X".
     issn = get_barcode("issn", "0000006")
     assert issn.issn == "0000006X"  # type: ignore[attr-defined]
+
+
+@pytest.mark.parametrize(
+    "name,value",
+    [
+        ("upca", "036000291452"),  # 12 digits: full code incl. check digit
+        ("upca", "0360002914522"),  # 13 digits
+        ("isbn10", "01323541879"),  # 11 digits
+        ("isbn10", "013235418790"),  # 12 digits
+        ("issn", "123456789"),  # 9 digits
+        ("issn", "1234567890"),  # 10 digits
+    ],
+)
+def test_overlong_input_raises(name: str, value: str) -> None:
+    with pytest.raises(NumberOfDigitsError):
+        get_barcode(name, value)
+
+
+@pytest.mark.parametrize(
+    "cls,value",
+    [
+        (PZN7, "1039406"),  # 7 digits: full code incl. check digit
+        (PZN7, "10394067"),  # 8 digits
+        (PZN8, "12345673"),  # 8 digits: full code incl. check digit
+        (PZN8, "123456739"),  # 9 digits
+    ],
+)
+def test_overlong_pzn_raises(cls: type[PZN7], value: str) -> None:
+    with pytest.raises(NumberOfDigitsError):
+        cls(value)
+
+
+@pytest.mark.parametrize(
+    "name,value",
+    [
+        ("isbn10", "376926085"),  # 9 digits
+        ("isbn10", "3-12-517154-7"),  # 10 digits incl. check digit, hyphenated
+        ("issn", "6727893"),  # 7 digits
+        ("issn", "1144875X"),  # 8 chars incl. X check character
+    ],
+)
+def test_full_length_isxn_input_still_works(name: str, value: str) -> None:
+    get_barcode(name, value)
