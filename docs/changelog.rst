@@ -8,6 +8,8 @@ v0.17.0
 * Fix a leading ``99`` digit pair being silently dropped from Code128
   barcodes. (#251)
 * Fix ISBN-10 and ISSN barcodes being truncated to 10 and 8 digits.
+* Fix UPC-A, PZN, ISBN-10 and ISSN silently truncating over-length input
+  instead of raising ``NumberOfDigitsError``. (#278)
 * Fix Code128 emitting different (but valid) output depending on invocation.
 
 v0.16.1
