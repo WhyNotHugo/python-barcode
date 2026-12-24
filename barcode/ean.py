@@ -168,7 +168,12 @@ class JapanArticleNumber(EuropeanArticleNumber13):
     valid_country_codes = list(range(450, 460)) + list(range(490, 500))
 
     def __init__(self, jan: str, *args, **kwargs) -> None:
-        if int(jan[:3]) not in self.valid_country_codes:
+        country_code = jan[:3]
+        if not (country_code.isascii() and country_code.isdigit()):
+            raise IllegalCharacterError(
+                f"JAN code can only contain numbers {jan}."
+            )
+        if int(country_code) not in self.valid_country_codes:
             raise WrongCountryCodeError(
                 "Country code isn't between 450-460 or 490-500."
             )
