@@ -5,6 +5,9 @@ import sys
 import pytest
 
 from barcode.ean import EAN13
+from barcode.ean import JAN
+from barcode.errors import IllegalCharacterError
+from barcode.errors import WrongCountryCodeError
 
 
 def test_ean_checksum_generated() -> None:
@@ -51,3 +54,14 @@ def test_ean_checksum_supplied_placeholder() -> None:
 
     with open("/dev/null", "wb") as f:
         ean.write(f)
+
+
+@pytest.mark.parametrize("code", ["", "abc123456789", "49a123456789"])
+def test_jan_non_numeric_country_code(code: str) -> None:
+    with pytest.raises(IllegalCharacterError):
+        JAN(code)
+
+
+def test_jan_wrong_country_code() -> None:
+    with pytest.raises(WrongCountryCodeError):
+        JAN("123456789012")
