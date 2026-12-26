@@ -2,7 +2,11 @@ from __future__ import annotations
 
 import os
 from io import BytesIO
+from xml.etree import ElementTree as ET
 
+import pytest
+
+from barcode import EAN8
 from barcode import EAN13
 from barcode.writer import ImageWriter
 from barcode.writer import SVGWriter
@@ -49,3 +53,18 @@ def test_saving_svg_to_byteio_with_guardbar() -> None:
 
     with open(f"{TESTPATH}/somefile_guardbar.svg", "wb") as f:
         EAN13("100000011111", writer=SVGWriter(), guardbar=True).write(f)
+
+
+@pytest.mark.parametrize(
+    "ean", [EAN8("4026770", guardbar=True), EAN13("100000011111", guardbar=True)]
+)
+def test_guardbar_captions(ean: EAN13) -> None:
+    def labels(**kwargs) -> list[str | None]:
+        svg = ean.render(**kwargs)
+        assert isinstance(svg, bytes)
+        return [node.text for node in ET.fromstring(svg).findall(".//{*}text")]
+
+    assert labels(text="Shelf A") == ["Shelf A"]
+    assert labels(text="A B C D E") == ["A B C D E"]
+    assert labels() == ean.get_fullcode().split(" ")
+    assert labels(writer_options={"human": "SKU 20"}) == ["SKU 20"]
