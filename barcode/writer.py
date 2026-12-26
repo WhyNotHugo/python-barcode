@@ -275,8 +275,13 @@ class BaseWriter:
         ypos += self.module_height
 
         if self.text and self._callbacks["paint_text"] is not None:
-            if not text["start"]:
-                # If we don't have any start value, print the entire ean
+            # Guarded EAN labels have one more block than there are guards.
+            # Draw other captions once, as for a barcode without guards.
+            if (
+                not text["start"]
+                or self.human
+                or self.text.count(" ") != len(text["start"])
+            ):
                 ypos += self.text_distance
                 xpos = bxs + (bxe - bxs) / 2.0 if self.center_text else bxs
                 self._callbacks["paint_text"](xpos, ypos)
