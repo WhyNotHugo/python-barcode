@@ -62,3 +62,12 @@ def test_issn_checksum_x() -> None:
     # When (11 - weighted_sum % 11) % 11 == 10, checksum should be "X".
     issn = get_barcode("issn", "0000006")
     assert issn.issn == "0000006X"  # type: ignore[attr-defined]
+
+
+def test_issn_make_ean() -> None:
+    # The EAN-13 check digit is calculated over the 977-prefixed code;
+    # it is not the ISSN check character (which can be "X").
+    issn = get_barcode("issn", "1144875")
+    assert issn.issn == "1144875X"  # type: ignore[attr-defined]
+    assert issn.make_ean() == "9771144875007"  # type: ignore[attr-defined]
+    assert issn.make_ean() == issn.get_fullcode()  # type: ignore[attr-defined]
