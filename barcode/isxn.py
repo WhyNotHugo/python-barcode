@@ -105,7 +105,7 @@ class InternationalStandardSerialNumber(EuropeanArticleNumber13):
     issn_digits = 7
 
     def __init__(self, issn: str, writer: BaseWriter | None = None) -> None:
-        issn = issn.replace("-", "")        
+        issn = issn.replace("-", "")
         if any(not ("0" <= c <= "9") for c in issn[: self.issn_digits]):
             raise IllegalCharacterError("ISSN can only contain numbers.")
         issn = issn[: self.issn_digits]
