@@ -9,6 +9,8 @@ v0.17.0
   barcodes. (#251)
 * Fix ISBN-10 and ISSN barcodes being truncated to 10 and 8 digits.
 * Fix Code128 emitting different (but valid) output depending on invocation.
+* Fix ISSN barcodes raising a raw ``ValueError`` instead of
+  ``IllegalCharacterError`` for non-numeric input.
 
 v0.16.1
 ~~~~~~~
