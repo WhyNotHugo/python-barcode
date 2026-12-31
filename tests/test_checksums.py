@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import pytest
+
 from barcode import get_barcode
+from barcode.errors import IllegalCharacterError
 
 
 def test_code39_checksum() -> None:
@@ -62,3 +65,9 @@ def test_issn_checksum_x() -> None:
     # When (11 - weighted_sum % 11) % 11 == 10, checksum should be "X".
     issn = get_barcode("issn", "0000006")
     assert issn.issn == "0000006X"  # type: ignore[attr-defined]
+
+
+@pytest.mark.parametrize("value", ["abcdefgh", "123456X", "2049-36a"])
+def test_issn_non_numeric_raises_illegal_character(value: str) -> None:
+    with pytest.raises(IllegalCharacterError):
+        get_barcode("issn", value)
