@@ -419,7 +419,11 @@ class SVGWriter(BaseWriter):
 
         Content should be a barcode rendered by this writer.
         """
-        fp.write(content)
+        if self.compress:
+            with gzip.GzipFile(fileobj=fp, mode="wb") as compressed:
+                compressed.write(content)
+        else:
+            fp.write(content)
 
 
 if Image is None:
